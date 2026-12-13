@@ -24,6 +24,7 @@ links=(
     "$repo_root/git/gitignore.symblink|$HOME/.gitignore_global"
     "$repo_root/ssh/config.omarchy|$HOME/.ssh/config"
     "$repo_root/starship/starship.toml|$HOME/.config/starship.toml"
+    "$repo_root/herdr/config.toml|$HOME/.config/herdr/config.toml"
     "$repo_root/zellij/config.kdl|$HOME/.config/zellij/config.kdl"
     "$repo_root/nvim/dotconfig|$HOME/.config/nvim"
     "$repo_root/omarchy/hypr/input.lua|$HOME/.config/hypr/input.lua"

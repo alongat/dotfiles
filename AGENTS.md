@@ -38,6 +38,12 @@
 - Keep machine-specific and work-specific values out of version control
 - Make every installer idempotent and support a non-mutating preview
 
+## Privileged Commands in Herdr
+
+- When `HERDR_ENV=1`, run commands that need interactive `sudo` in a Herdr pane in the current session. Herdr may be attached over SSH, so a separate graphical terminal or desktop authentication dialog may be invisible to the user.
+- Use `herdr pane split --current --direction down --cwd "$PWD" --no-focus` (or an existing available shell pane), then `herdr pane run <pane-id> '<command>'`. Tell the user which pane needs their sudo password; let them type it there. Read the pane output to check whether the command succeeded.
+- If no interactive Herdr pane is available, ask the user to run the privileged command in their connected terminal and report its result. Never request or handle their password in chat.
+
 ## Encrypted Files
 
 The `opencode/AGENTS.md` file is password-encrypted using OpenSSL:

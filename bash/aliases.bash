@@ -1,7 +1,10 @@
-# Personal aliases loaded after Omarchy defaults. Avoid ga, gd, and gcm because
-# Omarchy reserves them for worktree and commit workflows.
-alias reload-shell='source ~/.bashrc'
+# Personal aliases loaded after Omarchy defaults. Avoid ga and gcm because
+# Omarchy reserves them for worktree and commit workflows. gd intentionally
+# overrides Omarchy's worktree-delete function with the conventional Git diff.
+alias reload-shell='exec bash'
+alias b='omarchy update'
 alias la='ls -a'
+alias ll='ls -la'
 alias v='nvim'
 alias vi='nvim'
 alias vim='nvim'
@@ -17,6 +20,7 @@ alias gc='git commit --verbose'
 alias gcmsg='git commit -m'
 alias gco='git checkout'
 alias gcp='git cherry-pick'
+alias gd='git diff'
 alias gf='git fetch'
 alias gfa='git fetch --all --prune --jobs=10'
 alias gl="git log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
@@ -43,7 +47,7 @@ alias kca='kubectl get all --all-namespaces'
 alias kgp='kubectl get pods'
 
 alias za='zellij attach'
-alias z='zellij'
+alias zj='zellij'
 alias vz='zellij --layout "$DOTFILES_ROOT/zellij/layouts/nvim-claude.kdl"'
 alias voc='zellij --layout "$DOTFILES_ROOT/zellij/layouts/nvim-oc.kdl"'
 
