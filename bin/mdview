@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# mdview FILE - read-only Markdown viewer for a Rex side pane.
+#
+# Runs nvim with render-markdown.nvim (LazyVim markdown extra). nvim soft-wraps
+# at the window width, so a resize reflows the text at once and keeps the
+# scroll position. q quits.
+set -u
+
+file=${1:?usage: mdview FILE}
+[[ -r $file ]] || { echo "mdview: cannot read $file" >&2; exit 1; }
+
+# Inside Rex, run under rex-keep so the pane reopens the file after a Rex restart.
+if [[ -n ${REX_BLOCK:-} && -z ${REX_KEEP_ACTIVE:-} ]] && command -v rex-keep >/dev/null; then
+  REX_KEEP_ACTIVE=1 exec rex-keep "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" "$(cd "$(dirname "$file")" && pwd)/$(basename "$file")"
+fi
+
+# -R read-only, -n no swap file, -i NONE leaves shada (marks, history) alone.
+# breakindentopt=list:-1 hangs wrapped list lines under the item text.
+exec nvim -R -n -i NONE \
+  -c 'setlocal wrap linebreak breakindent breakindentopt=list:-1 nospell nonumber norelativenumber signcolumn=no nolist nomodifiable' \
+  -c 'let &l:formatlistpat = "^\\s*\\([-*+]\\|\\d\\+[.)]\\)\\s\\+"' \
+  -c 'lua vim.diagnostic.enable(false)' \
+  -c 'nnoremap <buffer> q <cmd>qa!<cr>' \
+  -- "$file"

@@ -193,14 +193,24 @@ def encode_cwd(cwd):
 def transcript_for(rec):
     """Path of the agent's own session file, or None. OpenCode keeps sessions in sqlite (no file)."""
     path = rec.get("transcript_path")
-    if path:
+    if path and os.path.exists(path):
         return path
     sid = rec.get("session_id")
     if not sid:
-        return None
+        return path
     agent = agent_of(rec)
-    if agent == "claude" and rec.get("cwd"):
-        return os.path.join(HOME, ".claude", "projects", encode_cwd(rec["cwd"]), f"{sid}.jsonl")
+    if agent == "claude":
+        # `claude --resume` from another directory keeps appending to the transcript under the
+        # project dir where the session started, while its hook reports a path under the new cwd.
+        # So the recorded path can be missing although the session is fine: look in every project.
+        if rec.get("cwd"):
+            own = os.path.join(HOME, ".claude", "projects", encode_cwd(rec["cwd"]), f"{sid}.jsonl")
+            if os.path.exists(own):
+                return own
+        hits = glob.glob(os.path.join(HOME, ".claude", "projects", "*", f"{sid}.jsonl"))
+        if hits:
+            return max(hits, key=os.path.getmtime)
+        return path or (own if rec.get("cwd") else None)
     if agent == "codex":
         hits = glob.glob(os.path.join(CODEX_HOME, "sessions", "*", "*", "*", f"rollout-*-{sid}.jsonl"))
         return hits[0] if hits else None
