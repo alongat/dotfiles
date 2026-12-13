@@ -5,6 +5,7 @@ path_prepend() {
     esac
 }
 
+path_prepend "$DOTFILES_ROOT/rex/bin"
 path_prepend "$DOTFILES_ROOT/bin"
 path_prepend "$HOME/.go/bin"
 path_prepend "$HOME/.linkerd2/bin"

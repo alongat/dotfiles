@@ -1,0 +1,26 @@
+#!/bin/bash
+# rex-keep CMD [ARGS...]: run CMD in this Rex block and bring it back after a Rex restart.
+#
+# Rex restores every block as a plain login shell and drops the command that ran in it.
+# rex-keep writes the command and cwd to ~/.local/state/rex-keep/<block-uuid>; autoresume.zsh
+# finds that file in the restored shell and execs it. A normal exit removes the file, so a pane
+# the user quit with q stays a shell. A signal exit (Rex shutting down, rc > 128) keeps it.
+set -u
+[ $# -gt 0 ] || { echo "usage: rex-keep CMD [ARGS...]" >&2; exit 2; }
+[ -n "${REX_BLOCK:-}" ] || exec "$@"
+
+dir="$HOME/.local/state/rex-keep"
+mkdir -p "$dir"
+file="$dir/${REX_BLOCK#block:}"
+{
+  printf 'cd %q 2>/dev/null || true\n' "$PWD"
+  # Re-run through rex-keep so the record is refreshed, and removed if the command now fails.
+  printf 'exec env REX_KEEP_ACTIVE=1 %q' "$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+  printf ' %q' "$@"
+  printf '\n'
+} >"$file.tmp" && mv "$file.tmp" "$file"
+
+"$@"
+rc=$?
+[ "$rc" -le 128 ] && rm -f "$file"
+exit "$rc"

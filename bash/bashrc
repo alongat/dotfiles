@@ -12,4 +12,6 @@ source "$DOTFILES_BASH_DIR/completions.bash"
 
 [[ -r "$HOME/.config/dotfiles.local.bash" ]] && source "$HOME/.config/dotfiles.local.bash"
 
+source "$DOTFILES_BASH_DIR/rex.bash"
+
 unset DOTFILES_BASH_DIR
